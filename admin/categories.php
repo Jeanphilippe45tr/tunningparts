@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$adminPageTitle = 'CatÃ©gories';
+$adminPageTitle = 'Catégories';
 $currentAdminPage = 'categories';
 require_once __DIR__ . '/includes/layout_top.php';
 require_once __DIR__ . '/../includes/lib/categories.php';
@@ -15,12 +15,12 @@ $categories = $dbReady ? tm_categories_all(false) : [];
 <div class="admin-page-head">
   <div>
     <p class="admin-kicker">Catalogue</p>
-    <h2>CatÃ©gories</h2>
-    <p>Ajoutez, modifiez ou supprimez les catÃ©gories (avec image).</p>
+    <h2>Catégories</h2>
+    <p>Ajoutez, modifiez ou supprimez les catégories (avec image).</p>
   </div>
   <div class="admin-page-actions">
     <?php if ($editCategory): ?>
-      <a class="admin-btn admin-btn-secondary" href="categories.php"><i class="fa-solid fa-plus"></i><span>Nouvelle catÃ©gorie</span></a>
+      <a class="admin-btn admin-btn-secondary" href="categories.php"><i class="fa-solid fa-plus"></i><span>Nouvelle catégorie</span></a>
     <?php endif; ?>
   </div>
 </div>
@@ -33,8 +33,8 @@ $categories = $dbReady ? tm_categories_all(false) : [];
   <section class="admin-card">
     <div class="admin-card-head">
       <div>
-        <h3><?php echo $editCategory ? 'Modifier la catÃ©gorie' : 'Ajouter une catÃ©gorie'; ?></h3>
-        <p><?php echo $editCategory ? 'Mettez Ã  jour les informations de la catÃ©gorie.' : 'CrÃ©ez une nouvelle catÃ©gorie pour organiser les produits.'; ?></p>
+        <h3><?php echo $editCategory ? 'Modifier la catégorie' : 'Ajouter une catégorie'; ?></h3>
+        <p><?php echo $editCategory ? 'Mettez à jour les informations de la catégorie.' : 'Créez une nouvelle catégorie pour organiser les produits.'; ?></p>
       </div>
       <?php if ($editCategory): ?>
         <span class="badge <?php echo !empty($editCategory['is_active']) ? 'badge-success' : 'badge-muted'; ?>"><?php echo !empty($editCategory['is_active']) ? 'Active' : 'Inactive'; ?></span>
@@ -46,17 +46,17 @@ $categories = $dbReady ? tm_categories_all(false) : [];
         <input type="hidden" name="id" value="<?php echo (int)($editCategory['id'] ?? 0); ?>">
 
         <div class="admin-field">
-          <label for="name">Nom de la catÃ©gorie *</label>
-          <input type="text" id="name" name="name" required maxlength="120" value="<?php echo e((string)($editCategory['name'] ?? '')); ?>" placeholder="Ex: Carrosserie & Ã‰clairage">
+          <label for="name">Nom de la catégorie *</label>
+          <input type="text" id="name" name="name" required maxlength="120" value="<?php echo e((string)($editCategory['name'] ?? '')); ?>" placeholder="Ex: Carrosserie & Éclairage">
         </div>
 
         <div class="admin-field">
           <label for="description">Description</label>
-          <textarea id="description" name="description" placeholder="Description courte de la catÃ©gorie..."><?php echo e((string)($editCategory['description'] ?? '')); ?></textarea>
+          <textarea id="description" name="description" placeholder="Description courte de la catégorie..."><?php echo e((string)($editCategory['description'] ?? '')); ?></textarea>
         </div>
 
         <div class="admin-field">
-          <label for="image">Image catÃ©gorie <?php echo $editCategory ? '(laisser vide pour conserver)' : ''; ?></label>
+          <label for="image">Image catégorie <?php echo $editCategory ? '(laisser vide pour conserver)' : ''; ?></label>
           <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
           <p class="admin-help">Formats: JPG, PNG, WEBP, GIF. Max 5 Mo.</p>
         </div>
@@ -72,13 +72,13 @@ $categories = $dbReady ? tm_categories_all(false) : [];
 
         <label class="admin-check">
           <input type="checkbox" name="is_active" value="1" <?php echo (!$editCategory || !empty($editCategory['is_active'])) ? 'checked' : ''; ?>>
-          <span>CatÃ©gorie active</span>
+          <span>Catégorie active</span>
         </label>
 
         <div class="admin-form-actions">
           <button type="submit" class="admin-btn admin-btn-primary">
             <i class="fa-solid fa-floppy-disk"></i>
-            <span><?php echo $editCategory ? 'Enregistrer les modifications' : 'CrÃ©er la catÃ©gorie'; ?></span>
+            <span><?php echo $editCategory ? 'Enregistrer les modifications' : 'Créer la catégorie'; ?></span>
           </button>
           <?php if ($editCategory): ?>
             <a class="admin-btn admin-btn-ghost" href="categories.php">Annuler</a>
@@ -91,21 +91,23 @@ $categories = $dbReady ? tm_categories_all(false) : [];
   <section class="admin-card">
     <div class="admin-card-head">
       <div>
-        <h3>Liste des catÃ©gories</h3>
-        <p><?php echo count($categories); ?> catÃ©gorie(s)</p>
+        <h3>Liste des catégories</h3>
+        <p><?php echo count($categories); ?> catégorie(s) au total.</p>
       </div>
     </div>
-    <div class="admin-card-body">
-      <?php if (!$dbReady): ?>
-        <div class="admin-empty"><i class="fa-solid fa-database"></i><p>Base non prÃªte.</p></div>
-      <?php elseif (empty($categories)): ?>
-        <div class="admin-empty"><i class="fa-solid fa-tags"></i><p>Aucune catÃ©gorie pour le moment.</p></div>
+    <div class="admin-card-body" style="padding-top:0;">
+      <?php if (!$categories): ?>
+        <div class="admin-empty" style="padding:28px 0 8px;">
+          <i class="fa-solid fa-tags"></i>
+          <p>Aucune catégorie pour le moment.</p>
+        </div>
       <?php else: ?>
         <div class="admin-table-wrap">
           <table class="admin-table">
             <thead>
               <tr>
-                <th>CatÃ©gorie</th>
+                <th>Catégorie</th>
+                <th>Slug</th>
                 <th>Produits</th>
                 <th>Statut</th>
                 <th>Actions</th>
@@ -125,25 +127,28 @@ $categories = $dbReady ? tm_categories_all(false) : [];
                       </div>
                       <div class="cell-main">
                         <strong><?php echo e((string)$cat['name']); ?></strong>
-                        <span><?php echo e((string)($cat['slug'] ?? '')); ?></span>
+                        <span><?php echo e((string)($cat['description'] ?? '')); ?></span>
                       </div>
                     </div>
                   </td>
+                  <td><code><?php echo e((string)$cat['slug']); ?></code></td>
                   <td><?php echo (int)($cat['products_count'] ?? 0); ?></td>
                   <td>
-                    <?php if (!empty($cat['is_active'])): ?>
-                      <span class="badge badge-success">Active</span>
-                    <?php else: ?>
-                      <span class="badge badge-muted">Inactive</span>
-                    <?php endif; ?>
+                    <span class="badge <?php echo !empty($cat['is_active']) ? 'badge-success' : 'badge-muted'; ?>">
+                      <?php echo !empty($cat['is_active']) ? 'Active' : 'Inactive'; ?>
+                    </span>
                   </td>
                   <td>
                     <div class="admin-table-actions">
-                      <a class="admin-btn admin-btn-secondary admin-btn-sm" href="categories.php?edit=<?php echo (int)$cat['id']; ?>"><i class="fa-solid fa-pen"></i><span>Modifier</span></a>
-                      <form method="post" action="actions/category_delete.php" onsubmit="return confirm('Supprimer cette catÃ©gorie ?');" style="display:inline;">
+                      <a class="admin-btn admin-btn-secondary admin-btn-sm" href="categories.php?edit=<?php echo (int)$cat['id']; ?>">
+                        <i class="fa-solid fa-pen"></i><span>Modifier</span>
+                      </a>
+                      <form method="post" action="actions/category_delete.php" data-confirm="Supprimer cette catégorie ?">
                         <?php echo tm_csrf_field(); ?>
                         <input type="hidden" name="id" value="<?php echo (int)$cat['id']; ?>">
-                        <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm"><i class="fa-solid fa-trash"></i><span>Supprimer</span></button>
+                        <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">
+                          <i class="fa-solid fa-trash"></i><span>Supprimer</span>
+                        </button>
                       </form>
                     </div>
                   </td>
@@ -158,4 +163,3 @@ $categories = $dbReady ? tm_categories_all(false) : [];
 </div>
 
 <?php require_once __DIR__ . '/includes/layout_bottom.php'; ?>
-

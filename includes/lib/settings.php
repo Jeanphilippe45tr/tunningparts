@@ -16,7 +16,7 @@ function tm_settings_defaults(): array
         'whatsapp_number_display' => '+33 7 68 23 53 33',
         'contact_email' => '',
         'contact_phone' => '+33 7 68 23 53 33',
-        'shipping_zone' => 'Toute l\'Europe',
+        'shipping_zone' => "Toute l'Europe",
     ];
 }
 

@@ -27,6 +27,5 @@ if (!$result['ok']) {
     tm_redirect('../categories.php' . ($id > 0 ? '?edit=' . $id : ''));
 }
 
-tm_flash('success', $id > 0 ? 'CatÃ©gorie mise Ã  jour.' : 'CatÃ©gorie crÃ©Ã©e.');
+tm_flash('success', $id > 0 ? 'Catégorie mise à jour.' : 'Catégorie créée.');
 tm_redirect('../categories.php');
-

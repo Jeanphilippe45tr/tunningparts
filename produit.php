@@ -19,7 +19,7 @@ $pageScripts = ['assets/js/produit.js'];
 
 if ($product) {
     $pageTitle = $siteName . " | " . $product['name'];
-    $pageDescription = ($product['short_description'] ?? "Pièce détachée poids lourd") . " - " . $product['brand'] . ". Demande de devis via WhatsApp, expédition Europe.";
+    $pageDescription = ($product['short_description'] ?? "Pièce détachée poids lourd") . " - " . ($product['brand'] ?? '') . ". Demande de devis via WhatsApp, expédition Europe.";
 } else {
     $pageTitle = $siteName . " | Produit introuvable";
     $pageDescription = "La pièce demandée est introuvable. Contactez T&M Tunning Parts sur WhatsApp pour une recherche personnalisée.";
@@ -29,13 +29,12 @@ $relatedProducts = [];
 if ($product) {
     foreach ($catalogProducts as $p) {
         if (($p['slug'] ?? '') === ($product['slug'] ?? '')) continue;
-        $sameCategory = ($p['category_slug'] ?? '') === ($product['category_slug'] ?? '');
-        $sameBrand = ($p['brand'] ?? '') === ($product['brand'] ?? '');
+        $sameCategory = ($p['category_slug'] ?? '') !== '' && ($p['category_slug'] ?? '') === ($product['category_slug'] ?? '');
+        $sameBrand = ($p['brand'] ?? '') !== '' && ($p['brand'] ?? '') === ($product['brand'] ?? '');
         if ($sameCategory || $sameBrand) {
             $relatedProducts[] = $p;
         }
     }
-    // Prioritize same category then same brand
     usort($relatedProducts, function ($a, $b) use ($product) {
         $scoreA = (($a['category_slug'] ?? '') === ($product['category_slug'] ?? '') ? 2 : 0) + (($a['brand'] ?? '') === ($product['brand'] ?? '') ? 1 : 0);
         $scoreB = (($b['category_slug'] ?? '') === ($product['category_slug'] ?? '') ? 2 : 0) + (($b['brand'] ?? '') === ($product['brand'] ?? '') ? 1 : 0);

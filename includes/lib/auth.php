@@ -66,6 +66,11 @@ function tm_current_admin(): ?array
     return tm_find_admin_by_id((int)$id);
 }
 
+function tm_admin_current_user(): ?array
+{
+    return tm_current_admin();
+}
+
 function tm_is_admin_logged_in(): bool
 {
     return tm_current_admin() !== null;

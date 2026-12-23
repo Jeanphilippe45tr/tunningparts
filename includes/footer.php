@@ -41,7 +41,10 @@
         <h4>Contact</h4>
         <ul class="footer-contact-list">
           <li><i class="fa-brands fa-whatsapp"></i> <a href="<?php echo htmlspecialchars($whatsappLink, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars($whatsappNumberDisplay, ENT_QUOTES, 'UTF-8'); ?></a></li>
-          <li><i class="fa-solid fa-location-dot"></i> <span>Expédition dans toute l'Europe</span></li>
+          <?php if (!empty($contactEmail)): ?>
+            <li><i class="fa-solid fa-envelope"></i> <a href="mailto:<?php echo htmlspecialchars((string)$contactEmail, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars((string)$contactEmail, ENT_QUOTES, 'UTF-8'); ?></a></li>
+          <?php endif; ?>
+          <li><i class="fa-solid fa-location-dot"></i> <span><?php echo htmlspecialchars((string)($shippingZone ?? "Toute l'Europe"), ENT_QUOTES, 'UTF-8'); ?></span></li>
           <li><i class="fa-solid fa-truck"></i> <span>Pièces poids lourds multi-marques</span></li>
         </ul>
       </div>

@@ -1,69 +1,63 @@
 <?php
-// Shared brands data (DB-backed with static fallback)
+// Shared brands data for the public site.
+// Uses DB table `brands` when available, with static fallback.
 
 $brandsData = [
     [
         'name' => 'Scania',
         'slug' => 'scania',
-        'description' => 'Pièces pour camions Scania : carrosserie, éclairage, mécanique, freinage et accessoires cabine.',
+        'description' => 'Pièces compatibles Scania pour la route, le chantier et le long trajet. Demandez votre référence sur WhatsApp.',
         'image' => 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['Carrosserie', 'Éclairage', 'Moteur', 'Cabine']
+        'specialties' => ['Carrosserie', 'Éclairage', 'Freinage', 'Moteur']
     ],
     [
         'name' => 'Volvo',
         'slug' => 'volvo',
-        'description' => 'Pièces détachées Volvo FH/FM et plus. Solutions fiables pour la route et le long-courrier.',
+        'description' => 'Solutions fiables pour camions Volvo : entretien, mécanique, cabine et accessoires.',
         'image' => 'https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['Filtration', 'Freinage', 'Suspension', 'Éclairage']
+        'specialties' => ['Moteur', 'Suspension', 'Filtres', 'Cabine']
     ],
     [
         'name' => 'Mercedes-Benz',
         'slug' => 'mercedes-benz',
-        'description' => 'Pièces compatibles Mercedes-Benz Actros/Arocs. Performance et fiabilité pour les pros.',
-        'image' => 'https://images.unsplash.com/photo-1631621907012-8e5f2e8a8b2d?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['Actros', 'Freinage', 'Moteur', 'Carrosserie']
+        'description' => 'Pièces pour Mercedes Actros/Arocs et autres modèles. Réponse rapide sur disponibilité.',
+        'image' => 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&h=900&fit=crop&auto=format&q=80',
+        'specialties' => ['Actros', 'Arocs', 'Électricité', 'Transmission']
     ],
     [
         'name' => 'MAN',
         'slug' => 'man',
-        'description' => 'Large sélection de pièces MAN TGX/TGS pour entretien, réparation et tuning camion.',
-        'image' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['TGX/TGS', 'Rétroviseurs', 'Carrosserie', 'Électricité']
+        'description' => 'Composants robustes pour MAN TGX/TGS. Qualité pro pour usage intensif.',
+        'image' => 'https://images.unsplash.com/photo-1501700493788-fa1a4fc9fe62?w=1200&h=900&fit=crop&auto=format&q=80',
+        'specialties' => ['TGX/TGS', 'Freinage', 'Refroidissement', 'Carrosserie']
     ],
     [
         'name' => 'DAF',
         'slug' => 'daf',
-        'description' => "Pièces pour DAF XF/CF : composants robustes pour réduire l'immobilisation de votre véhicule.",
-        'image' => 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['XF/CF', 'Suspension', 'Cabine', 'Éclairage']
+        'description' => 'Pièces DAF pour garder votre flotte opérationnelle avec un bon rapport qualité/prix.',
+        'image' => 'https://images.unsplash.com/photo-1492168732976-2676c584c675?w=1200&h=900&fit=crop&auto=format&q=80',
+        'specialties' => ['XF/CF', 'Embrayage', 'Éclairage', 'Filtration']
     ],
     [
         'name' => 'Renault Trucks',
         'slug' => 'renault-trucks',
-        'description' => 'Pièces Renault Trucks T/C/K pour flottes et indépendants, avec expédition rapide en Europe.',
-        'image' => 'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['Série T', 'Freinage', 'Moteur', 'Carrosserie']
+        'description' => 'Pièces détachées Renault Trucks pour maintenance, réparation et tuning poids lourd.',
+        'image' => 'https://images.unsplash.com/photo-1605705658744-45f0fe8f9663?w=1200&h=900&fit=crop&auto=format&q=80',
+        'specialties' => ['T-Series', 'Cabine', 'Mécanique', 'Accessoires']
     ],
     [
         'name' => 'Iveco',
         'slug' => 'iveco',
-        'description' => 'Pièces Iveco Stralis/Daily Heavy et plus. Des références utiles pour entretien et réparation.',
-        'image' => 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?w=1200&h=900&fit=crop&auto=format&q=80',
-        'specialties' => ['Stralis', 'Embrayage', 'Moteur', 'Filtration']
+        'description' => 'Large choix de pièces Iveco. Envoyez la référence ou une photo pour identification rapide.',
+        'image' => 'https://images.unsplash.com/photo-1591768793355-74d04bb6608f?w=1200&h=900&fit=crop&auto=format&q=80',
+        'specialties' => ['Daily/Stralis', 'Moteur', 'Éclairage', 'Freinage']
     ],
 ];
-
-$brandImageByName = [];
-foreach ($brandsData as $b) {
-    $name = strtolower(trim((string)($b['name'] ?? '')));
-    if ($name !== '') {
-        $brandImageByName[$name] = (string)($b['image'] ?? '');
-    }
-}
 
 try {
     $bootstrap = __DIR__ . '/../bootstrap.php';
     $brandsLib = __DIR__ . '/../lib/brands.php';
+
     if (is_file($bootstrap)) {
         require_once $bootstrap;
     }

@@ -19,7 +19,7 @@
         <div class="contact-method-card reveal" style="--delay: 0.08s;">
           <div class="contact-method-icon"><i class="fa-solid fa-truck-fast"></i></div>
           <p class="contact-method-label">Zone de livraison</p>
-          <h3 class="contact-method-value">Toute l'Europe</h3>
+          <h3 class="contact-method-value"><?php echo htmlspecialchars((string)($shippingZone ?? "Toute l'Europe"), ENT_QUOTES, 'UTF-8'); ?></h3>
           <p class="contact-method-text">France, Belgique, Allemagne, Espagne, Italie, Pays-Bas, Pologne et plus encore.</p>
           <span class="contact-method-action is-muted">Expédition rapide & suivie</span>
         </div>

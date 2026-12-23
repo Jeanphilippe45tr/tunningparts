@@ -13,7 +13,7 @@ tm_require_csrf();
 
 $id = (int)($_POST['id'] ?? 0);
 if ($id <= 0) {
-    tm_flash('error', 'CatÃ©gorie invalide.');
+    tm_flash('error', 'Catégorie invalide.');
     tm_redirect('../categories.php');
 }
 
@@ -23,6 +23,5 @@ if (!$result['ok']) {
     tm_redirect('../categories.php');
 }
 
-tm_flash('success', 'CatÃ©gorie supprimÃ©e.');
+tm_flash('success', 'Catégorie supprimée.');
 tm_redirect('../categories.php');
-

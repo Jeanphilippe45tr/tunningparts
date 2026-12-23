@@ -13,10 +13,11 @@ $selectedCategory = isset($_GET['category']) ? trim((string)$_GET['category']) :
 $searchQuery = isset($_GET['q']) ? trim((string)$_GET['q']) : '';
 
 $filteredProducts = array_values(array_filter($catalogProducts, function ($p) use ($selectedBrand, $selectedCategory, $searchQuery) {
-    $brandOk = $selectedBrand === '' || (strtolower($p['brand']) === strtolower($selectedBrand));
-    $categoryOk = $selectedCategory === '' || ($p['category_slug'] === $selectedCategory);
+    $brandOk = $selectedBrand === '' || (strtolower((string)($p['brand'] ?? '')) === strtolower($selectedBrand));
+    $categoryOk = $selectedCategory === '' || (($p['category_slug'] ?? '') === $selectedCategory);
     $q = strtolower($searchQuery);
-    $searchOk = $q === '' || strpos(strtolower($p['name'] . ' ' . $p['brand'] . ' ' . $p['category'] . ' ' . ($p['ref'] ?? '')), $q) !== false;
+    $hay = strtolower(($p['name'] ?? '') . ' ' . ($p['brand'] ?? '') . ' ' . ($p['category'] ?? '') . ' ' . ($p['ref'] ?? ''));
+    $searchOk = $q === '' || strpos($hay, $q) !== false;
     return $brandOk && $categoryOk && $searchOk;
 }));
 

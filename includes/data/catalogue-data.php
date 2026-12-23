@@ -1,11 +1,11 @@
 <?php
-// Shared catalogue data (static fallback for now; admin products can be wired later)
+// Shared catalogue data (DB-backed when available, with static fallback).
 
 $catalogCategories = [
   [
     "slug" => "carrosserie-eclairage",
     "name" => "Carrosserie & Éclairage",
-    "desc" => "Pare-chocs, calandres, phares, déflecteurs et accessoires extérieur pour un look puissant.",
+    "desc" => "Pare-chocs, calandres, phares, déflecteurs et accessoires extérieurs pour un look puissant.",
     "image" => "https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=900&h=700&fit=crop&auto=format&q=80",
     "tag" => "Best-seller",
     "icon" => "fa-solid fa-truck-front"
@@ -144,4 +144,63 @@ function tm_find_product_by_ref(array $products, string $ref): ?array
         }
     }
     return null;
+}
+
+try {
+    $bootstrap = __DIR__ . '/../bootstrap.php';
+    $catLib = __DIR__ . '/../lib/categories.php';
+    $prodLib = __DIR__ . '/../lib/products.php';
+    if (is_file($bootstrap)) require_once $bootstrap;
+    if (is_file($catLib)) require_once $catLib;
+    if (is_file($prodLib)) require_once $prodLib;
+
+    if (function_exists('tm_categories_all') && function_exists('tm_categories_table_ready') && tm_categories_table_ready()) {
+        $dbCats = tm_categories_all(true);
+        if (!empty($dbCats)) {
+            $mappedCats = [];
+            $iconMap = [
+                'carrosserie-eclairage' => 'fa-solid fa-truck-front',
+                'moteur-mecanique' => 'fa-solid fa-gears',
+                'freinage-suspension' => 'fa-solid fa-compact-disc',
+                'interieur-confort' => 'fa-solid fa-couch',
+            ];
+            foreach ($dbCats as $c) {
+                $slug = (string)($c['slug'] ?? '');
+                $mappedCats[] = [
+                    'slug' => $slug,
+                    'name' => (string)($c['name'] ?? ''),
+                    'desc' => (string)($c['description'] ?? 'Pièces disponibles pour cette catégorie.'),
+                    'image' => tm_public_image_url($c['image_path'] ?? null, 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=900&h=700&fit=crop&auto=format&q=80'),
+                    'tag' => 'Catalogue',
+                    'icon' => $iconMap[$slug] ?? 'fa-solid fa-screwdriver-wrench',
+                ];
+            }
+            $catalogCategories = $mappedCats;
+        }
+    }
+
+    if (function_exists('tm_public_products_from_db') && function_exists('tm_products_table_ready') && tm_products_table_ready()) {
+        $dbProducts = tm_public_products_from_db(true);
+        if (!empty($dbProducts)) {
+            // normalize image URLs for public display
+            foreach ($dbProducts as &$p) {
+                $p['image'] = tm_public_image_url($p['image'] ?? '', 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&h=900&fit=crop&auto=format&q=80');
+                $gallery = [];
+                foreach (($p['gallery'] ?? []) as $img) {
+                    $gallery[] = tm_public_image_url((string)$img, $p['image']);
+                }
+                $p['gallery'] = !empty($gallery) ? $gallery : [$p['image']];
+                if (empty($p['short_description'])) {
+                    $p['short_description'] = trim((string)($p['description'] ?? '')) !== '' ? mb_substr(trim((string)$p['description']), 0, 140) : 'Pièce détachée disponible sur demande.';
+                }
+                if (empty($p['description'])) {
+                    $p['description'] = $p['short_description'];
+                }
+            }
+            unset($p);
+            $catalogProducts = $dbProducts;
+        }
+    }
+} catch (Throwable $e) {
+    // Keep static fallback.
 }

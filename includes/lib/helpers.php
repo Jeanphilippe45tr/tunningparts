@@ -6,64 +6,33 @@ function e(string $value): string
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
-function tm_slugify(string $text): string
+function tm_post(string $key, mixed $default = ''): mixed
 {
-    $text = trim($text);
-    if ($text === '') {
-        return '';
-    }
-    $text = preg_replace('~[^\pL\d]+~u', '-', $text) ?? '';
-    $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
-    $text = preg_replace('~[^-\w]+~', '', $text) ?? '';
-    $text = trim($text, '-');
-    $text = preg_replace('~-+~', '-', $text) ?? '';
-    $text = strtolower($text);
-    return $text ?: 'n-a';
+    return $_POST[$key] ?? $default;
 }
 
-function tm_redirect(string $url): never
+function tm_get(string $key, mixed $default = ''): mixed
 {
-    header('Location: ' . $url);
-    exit;
+    return $_GET[$key] ?? $default;
 }
 
 function tm_is_post(): bool
 {
-    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+    return strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
 
-function tm_post(string $key, string $default = ''): string
+function tm_redirect(string $path): never
 {
-    $value = $_POST[$key] ?? $default;
-    return is_string($value) ? trim($value) : $default;
-}
-
-function tm_get(string $key, string $default = ''): string
-{
-    $value = $_GET[$key] ?? $default;
-    return is_string($value) ? trim($value) : $default;
-}
-
-function tm_flash(string $key, ?string $message = null): ?string
-{
-    if ($message !== null) {
-        $_SESSION['_flash'][$key] = $message;
-        return null;
-    }
-    if (!isset($_SESSION['_flash'][$key])) {
-        return null;
-    }
-    $msg = $_SESSION['_flash'][$key];
-    unset($_SESSION['_flash'][$key]);
-    return is_string($msg) ? $msg : null;
+    header('Location: ' . $path);
+    exit;
 }
 
 function tm_csrf_token(): string
 {
-    if (empty($_SESSION['_csrf_token']) || !is_string($_SESSION['_csrf_token'])) {
-        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+    if (empty($_SESSION['_csrf'])) {
+        $_SESSION['_csrf'] = bin2hex(random_bytes(16));
     }
-    return $_SESSION['_csrf_token'];
+    return $_SESSION['_csrf'];
 }
 
 function tm_csrf_field(): string
@@ -71,18 +40,54 @@ function tm_csrf_field(): string
     return '<input type="hidden" name="_csrf" value="' . e(tm_csrf_token()) . '">';
 }
 
-function tm_verify_csrf(?string $token): bool
+function tm_csrf_check(?string $token): bool
 {
-    $sessionToken = $_SESSION['_csrf_token'] ?? '';
+    $sessionToken = $_SESSION['_csrf'] ?? '';
     return is_string($token) && is_string($sessionToken) && $sessionToken !== '' && hash_equals($sessionToken, $token);
 }
 
 function tm_require_csrf(): void
 {
-    if (!tm_verify_csrf($_POST['_csrf'] ?? null)) {
+    if (!tm_csrf_check($_POST['_csrf'] ?? null)) {
         http_response_code(419);
-        die('Session invalide. Veuillez rÃ©essayer.');
+        exit('Jeton CSRF invalide.');
     }
+}
+
+function tm_flash(string $type, string $message): void
+{
+    $_SESSION['_flash'] = ['type' => $type, 'message' => $message];
+}
+
+/** @return array{type:string,message:string}|null */
+function tm_flash_get(): ?array
+{
+    $flash = $_SESSION['_flash'] ?? null;
+    unset($_SESSION['_flash']);
+    return is_array($flash) && isset($flash['type'], $flash['message']) ? $flash : null;
+}
+
+function tm_json_response(array $payload, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function tm_slugify(string $value): string
+{
+    $value = trim($value);
+    if (function_exists('iconv')) {
+        $converted = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $value);
+        if (is_string($converted) && $converted !== '') {
+            $value = $converted;
+        }
+    }
+    $value = strtolower($value);
+    $value = preg_replace('/[^a-z0-9]+/', '-', $value) ?? '';
+    $value = trim($value, '-');
+    return $value !== '' ? $value : 'item';
 }
 
 function tm_format_datetime(?string $datetime): string
@@ -97,12 +102,12 @@ function tm_status_label(string $status): string
 {
     return match ($status) {
         'new' => 'Nouveau',
-        'contacted' => 'ContactÃ©',
-        'quoted' => 'Devis envoyÃ©',
+        'contacted' => 'Contacté',
+        'quoted' => 'Devis envoyé',
         'processing' => 'En cours',
-        'shipped' => 'ExpÃ©diÃ©',
-        'closed' => 'ClÃ´turÃ©',
-        'cancelled' => 'AnnulÃ©',
+        'shipped' => 'Expédié',
+        'closed' => 'Clôturé',
+        'cancelled' => 'Annulé',
         default => ucfirst($status),
     };
 }
@@ -166,7 +171,7 @@ function tm_upload_image(array $file, string $targetDir, string $prefix = 'img')
         'image/gif' => 'gif',
     ];
     if (!isset($extMap[$mime])) {
-        return ['ok' => false, 'error' => 'Format non supportÃ© (JPG, PNG, WEBP, GIF).'];
+        return ['ok' => false, 'error' => 'Format non supporté (JPG, PNG, WEBP, GIF).'];
     }
 
     tm_ensure_dir($targetDir);
@@ -191,21 +196,16 @@ function tm_public_image_url(?string $path, string $fallback = 'https://images.u
 function tm_delete_local_file(?string $relativePath): void
 {
     $relativePath = trim((string)$relativePath);
-    if ($relativePath === '' || preg_match('#^https?://#i', $relativePath)) {
-        return;
-    }
-    $relativePath = ltrim(str_replace('\\', '/', $relativePath), '/');
-    if (strpos($relativePath, 'uploads/') !== 0) {
-        return;
-    }
-    $full = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
-    if (is_file($full)) {
+    if ($relativePath === '' || preg_match('#^https?://#i', $relativePath)) return;
+    $base = realpath(__DIR__ . '/../../');
+    if (!$base) return;
+    $full = realpath($base . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relativePath));
+    if ($full && str_starts_with($full, $base) && is_file($full)) {
         @unlink($full);
     }
 }
 
 function tm_order_number(): string
 {
-    return 'TM-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+    return 'TM-' . date('Ymd-His') . '-' . random_int(100, 999);
 }
-

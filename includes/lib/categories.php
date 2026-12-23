@@ -80,13 +80,13 @@ function tm_category_save(array $input, ?array $imageFile = null): array
     $isActive = !empty($input['is_active']) ? 1 : 0;
 
     if ($name === '') {
-        return ['ok' => false, 'error' => 'Le nom de la catÃ©gorie est obligatoire.'];
+        return ['ok' => false, 'error' => 'Le nom de la catégorie est obligatoire.'];
     }
 
     $slug = tm_category_make_unique_slug($name, $id);
     $existing = $id ? tm_category_get($id) : null;
     if ($id && !$existing) {
-        return ['ok' => false, 'error' => 'CatÃ©gorie introuvable.'];
+        return ['ok' => false, 'error' => 'Catégorie introuvable.'];
     }
 
     $imagePath = $existing['image_path'] ?? null;
@@ -120,7 +120,7 @@ function tm_category_delete(int $id): array
         return ['ok' => false, 'error' => 'Table categories indisponible.'];
     }
     $cat = tm_category_get($id);
-    if (!$cat) return ['ok' => false, 'error' => 'CatÃ©gorie introuvable.'];
+    if (!$cat) return ['ok' => false, 'error' => 'Catégorie introuvable.'];
 
     $stmt = $pdo->prepare('DELETE FROM categories WHERE id = ?');
     $stmt->execute([$id]);
@@ -131,4 +131,3 @@ function tm_category_delete(int $id): array
 
     return ['ok' => true];
 }
-

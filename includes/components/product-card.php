@@ -6,6 +6,10 @@ $brandSlug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $product['brand'
 $categorySlug = $product['category_slug'] ?? strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $product['category'] ?? '')));
 $searchHaystack = strtolower(($product['name'] ?? '') . ' ' . ($product['brand'] ?? '') . ' ' . ($product['category'] ?? '') . ' ' . ($product['ref'] ?? ''));
 $productLink = 'produit.php?slug=' . urlencode((string)($product['slug'] ?? ''));
+$image = (string)($product['image'] ?? '');
+if ($image === '') {
+    $image = 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&h=900&fit=crop&auto=format&q=80';
+}
 ?>
 <article class="product-card reveal" 
   data-brand="<?php echo htmlspecialchars($brandSlug, ENT_QUOTES, 'UTF-8'); ?>"
@@ -14,7 +18,7 @@ $productLink = 'produit.php?slug=' . urlencode((string)($product['slug'] ?? ''))
   style="--delay: <?php echo htmlspecialchars((string)($index * 0.08), ENT_QUOTES, 'UTF-8'); ?>s;">
   <div class="product-media">
     <a class="product-media-link" href="<?php echo htmlspecialchars($productLink, ENT_QUOTES, 'UTF-8'); ?>" aria-label="Voir <?php echo htmlspecialchars($product['name'] ?? 'le produit', ENT_QUOTES, 'UTF-8'); ?>">
-      <img src="<?php echo htmlspecialchars((string)($product['image'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars((string)($product['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+      <img src="<?php echo htmlspecialchars($image, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars((string)($product['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
       <div class="product-media-overlay"></div>
     </a>
     <span class="product-badge"><?php echo htmlspecialchars((string)($product['badge'] ?? 'Disponible'), ENT_QUOTES, 'UTF-8'); ?></span>

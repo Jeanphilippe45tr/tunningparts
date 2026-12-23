@@ -8,7 +8,7 @@
           <p class="section-lead">Envoyez-nous la marque, le modèle, l'année et une photo ou référence de la pièce. Nous vous répondons rapidement sur WhatsApp.</p>
         </div>
         <div class="catalogue-cta-actions">
-          <a class="btn btn-primary" href="<?php echo htmlspecialchars($whatsappLink, ENT_QUOTES, 'UTF-8'); ?>?text=<?php echo urlencode("Bonjour, je cherche une pièce spécifique pour mon camion. Voici les détails : "); ?>" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href="<?php echo htmlspecialchars((string)($whatsappLink ?? ''), ENT_QUOTES, 'UTF-8'); ?>?text=<?php echo urlencode("Bonjour, je cherche une pièce spécifique pour mon camion. Voici les détails : "); ?>" target="_blank" rel="noopener">
             <i class="fa-brands fa-whatsapp"></i>
             <span>Envoyer ma demande</span>
           </a>

@@ -10,6 +10,9 @@ $siteTagline = "Pièces détachées poids lourds - Europe";
 $whatsappNumber = "33768235333"; // international format without +
 $whatsappNumberDisplay = "+33 7 68 23 53 33";
 $whatsappLink = "https://wa.me/" . $whatsappNumber;
+$contactEmail = '';
+$contactPhone = $whatsappNumberDisplay;
+$shippingZone = "Toute l'Europe";
 
 $brandList = ["Scania", "Volvo", "Mercedes-Benz", "MAN", "DAF", "Renault Trucks", "Iveco"];
 
@@ -32,6 +35,9 @@ if (is_file($bootstrapPath)) {
         $whatsappNumber = preg_replace('/\D+/', '', tm_setting('whatsapp_number', $whatsappNumber)) ?: $whatsappNumber;
         $whatsappNumberDisplay = tm_setting('whatsapp_number_display', $whatsappNumberDisplay);
         $whatsappLink = 'https://wa.me/' . $whatsappNumber;
+        $contactEmail = tm_setting('contact_email', $contactEmail);
+        $contactPhone = tm_setting('contact_phone', $whatsappNumberDisplay);
+        $shippingZone = tm_setting('shipping_zone', $shippingZone);
     }
 
     // Override brands strip/list from DB when available (admin-managed brands).
